@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>Multimodal Retrieval</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 30px auto; }
+        .box { border: 1px solid #ddd; padding: 16px; margin-bottom: 20px; border-radius: 8px; }
+        .result { display: flex; gap: 16px; margin: 12px 0; }
+        .result img { width: 160px; height: auto; object-fit: cover; }
+        .score { color: #555; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Multimodal Image-Text Retrieval</h1>
+
+    <div class="box">
+        <h2>文字搜图片</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="text_query" placeholder="例如 a panda" style="width: 70%;">
+            <button type="submit">搜索</button>
+        </form>
+
+        {% if text_results %}
+            <h3>结果</h3>
+            {% for r in text_results %}
+                <div class="result">
+                    <img src="/media/{{ r.image }}" alt="">
+                    <div>
+                        <p><strong>{{ r.headline }}</strong></p>
+                        <p>{{ r.caption }}</p>
+                        <p class="score">score: {{ r.score|floatformat:4 }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <h2>上传图片搜文字</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="image_file" accept="image/*">
+            <button type="submit">上传并搜索</button>
+        </form>
+
+        {% if image_results %}
+            <h3>结果</h3>
+            {% for r in image_results %}
+                <div class="result">
+                    <img src="/media/{{ r.image|cut:'demo_data/' }}" alt="">
+                    <div>
+                        <p><strong>{{ r.headline }}</strong></p>
+                        <p>{{ r.caption }}</p>
+                        <p class="score">score: {{ r.score|floatformat:4 }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</body>
+</html>
